@@ -1,12 +1,13 @@
-import {Injectable, ConflictException, NotFoundException } from "@nestjs/common";
+import {Injectable, ConflictException } from "@nestjs/common";
 import {User} from './user.entity.js';
 import {UsersRepository} from './user.repository.js';
-import {} from 'typeorm';
 import { UserDto } from "./dto/responses/users.dto.js";
 import {UsersMapper} from './dto/users.mapper.js';
 import {UserSaveDto} from "./dto/requests/user.save-dto.js";
 import {UserUpdateDto} from "./dto/requests/user.update-dto.js";
 import * as bcrypt from 'bcrypt';
+import { EntityNotFoundException,
+        EntityAlreadyExistsException,} from '../../exceptions/index.js';
 
 @Injectable()
 export class UsersService{
@@ -16,11 +17,12 @@ export class UsersService{
 async createUser(userSaveDto: UserSaveDto): Promise<UserDto> {
 
     const existingEmail = await this.repository.findByEmail(userSaveDto.email);
+    if (existingEmail) {
+        throw new EntityAlreadyExistsException('User', 'email', userSaveDto.email);
+    }
     const existingPhone = await this.repository.findByPhone(userSaveDto.phone);
-
-    if (existingEmail || existingPhone) {
-        // TODO: Replace with EntitySaveException
-        throw new ConflictException('Email or phone already exists');
+    if (existingPhone) {
+    throw new EntityAlreadyExistsException('User', 'phone', userSaveDto.phone);
     }
 
     const user = await this.mapper.mapDtoToEntity(userSaveDto);
@@ -40,8 +42,7 @@ async getAllActiveUsers():Promise<UserDto[]>{
 async getByPhone(phone:string):Promise<UserDto>{
     const userByPhone = await this.repository.findByPhone(phone);
     if (userByPhone === null){
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`User with  phone number ${phone} was not found`)
+        throw new EntityNotFoundException('User', 'phone', phone)
     }
     return this.mapper.mapEntityToDto(userByPhone);
 }
@@ -49,16 +50,14 @@ async getByPhone(phone:string):Promise<UserDto>{
 async getByEmail(email:string):Promise<UserDto>{
     const userByEmail = await this.repository.findByEmail(email);
     if (userByEmail === null){
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`User with  email ${email} was not found`)
+         throw new EntityNotFoundException('User', 'email', email)
     }
     return this.mapper.mapEntityToDto(userByEmail);
 }
 async getUserById(id: number): Promise<User> {
     const userById = await this.repository.findById(id);
     if (userById === null) {
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`User with  id ${id} was not found`)
+         throw new EntityNotFoundException('User', 'id', id)
     }
     return userById;
 }
@@ -71,8 +70,7 @@ async getUserByName(name: string): Promise<UserDto[]> {
 async getUserByRoomNumber(roomNumber:string):Promise<UserDto>{
     const userByRoomId = await this.repository.findByRoomNumber(roomNumber);
     if (!userByRoomId){
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`User in room ${roomNumber} was not found`)
+         throw new EntityNotFoundException('User', 'number of room', roomNumber)
     }
     return this.mapper.mapEntityToDto(userByRoomId);
 
@@ -86,8 +84,7 @@ async updateUser(id: number, updateDto: UserUpdateDto): Promise<UserDto>{
     ) {
     const userWithNewEmail = await this.repository.findByEmail(updateDto.email);
     if (userWithNewEmail) {
-        // TODO: Replace with EntityUpdateException
-        throw new ConflictException('Email already exists');
+        throw new EntityAlreadyExistsException('User','email',updateDto.email);
     }
     updateUser.email = updateDto.email;
     }
@@ -101,8 +98,7 @@ async updateUser(id: number, updateDto: UserUpdateDto): Promise<UserDto>{
     ) {
     const userWithNewPhone = await this.repository.findByPhone(updateDto.phone);
     if (userWithNewPhone) {
-        // TODO: Replace with EntityUpdateException
-        throw new ConflictException('Phone number already exists.');
+        throw new EntityAlreadyExistsException('User','phone',updateDto.phone);
     }
         updateUser.phone = updateDto.phone;}
     

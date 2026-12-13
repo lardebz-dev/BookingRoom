@@ -6,6 +6,10 @@ import {RoomsMapper} from './dto/dto.mapper.js';
 import {RoomSaveDto} from "./dto/requests/room.save-dto.js";
 import {RoomUpdateDto} from "./dto/requests/room.update-dto.js";
 import { TYPE } from "./enums/type.enum.js";
+import { EntityNotFoundException,
+        EntityAlreadyExistsException,
+        EntityDeleteException} from '../../exceptions/index.js';
+
 
 
 @Injectable()
@@ -20,7 +24,7 @@ async createRoom(room:RoomSaveDto):Promise<RoomDto>{
 
     if (existingNumber) {
         // TODO: Replace with EntitySaveException
-        throw new ConflictException('Number of room already exists');
+        throw new EntityAlreadyExistsException('Room', 'number', room.number);
     }
     // Convert DTO to Entity / Преобразование DTO в Entity
     const roomsEntity = this.mapper.mapDtoToEntity(room);
@@ -52,15 +56,13 @@ async getFreeByTypeAndNumberOfRooms(type:TYPE,numberOfRooms:number): Promise<Roo
 async getRoomEntityId(id:number): Promise<Room> {
     const room = await this.repository.findById(id);
     if (room === null){
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`Room with id ${id} was not found`)
+         throw new EntityNotFoundException('Room', 'id', id)
     }
     return room;}
 async getRoomByNumber(number:string): Promise<RoomDto> {
     const room = await this.repository.findByNumber(number);
     if (room === null){
-        // TODO: Replace with EntityNotFoundException
-        throw new NotFoundException(`Room with number ${number} was not found`)
+        throw new EntityNotFoundException('Room', 'number of room', number)
     }
     return this.mapper.mapEntityToDto(room);
 
@@ -82,8 +84,7 @@ if (
     const existRoom = await this.repository.findByNumber(roomUpdate.number);
 
     if (existRoom !== null) {
-        // TODO: Replace with EntityUpdateException
-        throw new ConflictException('Room number already exists');
+        throw new EntityAlreadyExistsException('Room', 'number', roomUpdate.number);
     }
 
     room.number = roomUpdate.number;
@@ -104,8 +105,7 @@ return this.mapper.mapEntityToDto(savedRoom);
 async deleteRoomById(id:number):Promise<void>{
     const room = await this.getRoomEntityId(id);
     if (room.isBooked){
-        // TODO: Replace with EntityDeleteException
-    throw new ConflictException('A booked room cannot be deleted');
+    throw new  EntityDeleteException('Room', 'id', id, 'Room is booked.');
     }
     await this.repository.deleteById(id);
 }
