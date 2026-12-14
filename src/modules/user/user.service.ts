@@ -5,6 +5,7 @@ import { UserDto } from "./dto/responses/users.dto.js";
 import {UsersMapper} from './dto/users.mapper.js';
 import {UserSaveDto} from "./dto/requests/user.save-dto.js";
 import {UserUpdateDto} from "./dto/requests/user.update-dto.js";
+import {Room} from '../room/room.entity.js'
 import * as bcrypt from 'bcrypt';
 import { EntityNotFoundException,
         EntityAlreadyExistsException,} from '../../exceptions/index.js';
@@ -129,6 +130,14 @@ async restoreUserById(id:number):Promise<UserDto>{
     restoreUser.active = true;
     await this.repository.save(restoreUser);
     return this.mapper.mapEntityToDto(restoreUser)
+}
+
+async assignRoom(userId: number, room: Room): Promise<void> {
+    const user = await this.getUserById(userId);
+
+    user.room = room;
+
+    await this.repository.save(user);
 }
 
 }

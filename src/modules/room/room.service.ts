@@ -109,4 +109,11 @@ async deleteRoomById(id:number):Promise<void>{
     }
     await this.repository.deleteById(id);
 }
+async setBookingStatus(id: number, isBooked: boolean): Promise<void> {
+    const room = await this.getRoomEntityId(id);
+
+    room.isBooked = isBooked;
+
+    await this.repository.save(room);
+}
 }
