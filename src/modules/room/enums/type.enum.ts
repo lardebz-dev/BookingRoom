@@ -1,5 +1,5 @@
 enum TYPE {
-    STANDARD = "STANDARD",
+    STANDARD = "STANDART",
     PREMIUM = "PREMIUM",
     LUX = "LUX"
 }

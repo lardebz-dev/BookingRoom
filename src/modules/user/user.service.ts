@@ -132,11 +132,15 @@ async restoreUserById(id:number):Promise<UserDto>{
     return this.mapper.mapEntityToDto(restoreUser)
 }
 
-async assignRoom(userId: number, room: Room): Promise<void> {
+async getUserDtoById(id: number): Promise<UserDto> {
+    const user = await this.getUserById(id);
+    return this.mapper.mapEntityToDto(user);
+}
+
+
+async assignRoom(userId: number, room: Room | null): Promise<void> {
     const user = await this.getUserById(userId);
-
     user.room = room;
-
     await this.repository.save(user);
 }
 

@@ -21,24 +21,6 @@ async findAllFree(): Promise<Room[]> {
     where: { isBooked: false },
     });
 }
-
-async findFreeByNumberOfRooms(numberOfRooms:number): Promise<Room[]> {
-  return this.repository.find({
-    where: { isBooked: false,  numberOfRooms },
-  });
-}
-
-findFreeByType(type: TYPE): Promise<Room[]> {
-  return this.repository.find({
-    where: { isBooked: false, type },
-  });
-}
-findFreeByTypeAndNumberOfRooms(type: TYPE, numberOfRooms:number): Promise<Room[]> {
-  return this.repository.find({
-    where: { isBooked: false, type,numberOfRooms },
-  });
-}
- 
 async findById(id: number): Promise<Room | null> {
   return this.repository.findOne({
     where: { id },
@@ -51,6 +33,21 @@ async findByNumber(number:string): Promise<Room | null> {
 async deleteById(id: number): Promise<void> {
     await this.repository.delete(id);
   }
+findFreeByType(type: TYPE): Promise<Room[]> {
+  return this.repository.find({
+    where: { isBooked: false, type },
+  });
+}
+async findFreeByNumberOfRooms(numberOfRooms:number): Promise<Room[]> {
+  return this.repository.find({
+    where: { isBooked: false,  numberOfRooms },
+  });
+}
+findFreeByTypeAndNumberOfRooms(type: TYPE, numberOfRooms:number): Promise<Room[]> {
+  return this.repository.find({
+    where: { isBooked: false, type,numberOfRooms },
+  });
+}
 }
 
 export { RoomsRepository};

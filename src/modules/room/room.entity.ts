@@ -8,7 +8,7 @@
 import {Entity, Column, PrimaryGeneratedColumn} from 'typeorm';
 import {TYPE} from './enums/type.enum.js'
 
-@Entity('room')
+@Entity('rooms')
 class Room {
 @PrimaryGeneratedColumn()
 id:number;

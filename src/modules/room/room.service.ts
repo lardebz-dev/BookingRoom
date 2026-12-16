@@ -5,7 +5,6 @@ import { RoomDto } from "./dto/responses/rooms.dto.js";
 import {RoomsMapper} from './dto/dto.mapper.js';
 import {RoomSaveDto} from "./dto/requests/room.save-dto.js";
 import {RoomUpdateDto} from "./dto/requests/room.update-dto.js";
-import { TYPE } from "./enums/type.enum.js";
 import { EntityNotFoundException,
         EntityAlreadyExistsException,
         EntityDeleteException} from '../../exceptions/index.js';
@@ -41,24 +40,16 @@ async getAllFree(): Promise<RoomDto[]>{
     const allFree = await this.repository.findAllFree();
     return this.mapper.mapEntityListToDtoList(allFree);
 }
-async getFreeByNumberOfRooms(numberOfRooms: number): Promise<RoomDto[]> {
-    const freeRooms = await this.repository.findFreeByNumberOfRooms(numberOfRooms);
-    return this.mapper.mapEntityListToDtoList(freeRooms);
-    };
-async getFreeByType(type:TYPE): Promise<RoomDto[]> {
-    const freeRooms = await this.repository.findFreeByType(type);
-    return this.mapper.mapEntityListToDtoList(freeRooms);
-    };
-async getFreeByTypeAndNumberOfRooms(type:TYPE,numberOfRooms:number): Promise<RoomDto[]> {
-    const freeRooms = await this.repository.findFreeByTypeAndNumberOfRooms(type,numberOfRooms);
-    return this.mapper.mapEntityListToDtoList(freeRooms);
-    };
-async getRoomEntityId(id:number): Promise<Room> {
+
+async getRoomEntityId(id: number): Promise<Room> {
     const room = await this.repository.findById(id);
-    if (room === null){
-         throw new EntityNotFoundException('Room', 'id', id)
+
+    if (room === null) {
+        throw new EntityNotFoundException('Room', 'id', id);
     }
-    return room;}
+
+    return room;
+}
 async getRoomByNumber(number:string): Promise<RoomDto> {
     const room = await this.repository.findByNumber(number);
     if (room === null){
@@ -102,6 +93,7 @@ const savedRoom = await this.repository.save(room);
 return this.mapper.mapEntityToDto(savedRoom);
 
 }
+
 async deleteRoomById(id:number):Promise<void>{
     const room = await this.getRoomEntityId(id);
     if (room.isBooked){
@@ -109,6 +101,18 @@ async deleteRoomById(id:number):Promise<void>{
     }
     await this.repository.deleteById(id);
 }
+// async getFreeByNumberOfRooms(numberOfRooms: number): Promise<RoomDto[]> {
+//     const freeRooms = await this.repository.findFreeByNumberOfRooms(numberOfRooms);
+//     return this.mapper.mapEntityListToDtoList(freeRooms);
+//     };
+// async getFreeByType(type:TYPE): Promise<RoomDto[]> {
+//     const freeRooms = await this.repository.findFreeByType(type);
+//     return this.mapper.mapEntityListToDtoList(freeRooms);
+//     };
+// async getFreeByTypeAndNumberOfRooms(type:TYPE,numberOfRooms:number): Promise<RoomDto[]> {
+//     const freeRooms = await this.repository.findFreeByTypeAndNumberOfRooms(type,numberOfRooms);
+//     return this.mapper.mapEntityListToDtoList(freeRooms);
+//     };
 async setBookingStatus(id: number, isBooked: boolean): Promise<void> {
     const room = await this.getRoomEntityId(id);
 
