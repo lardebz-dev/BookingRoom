@@ -1,4 +1,4 @@
-// 2. Модуль Room (Комната)
+// Модуль Room (Комната)
 // id
 // number
 // numberOfRooms
@@ -18,10 +18,23 @@ number:string;
 numberOfRooms:number;
 @Column({ type: 'enum', enum: TYPE })
 type:TYPE
-@Column()
+@Column({default: 0 })
 pricePerNight:number;
 @Column({default: false})
 isBooked:boolean;
 }
 export {Room}
-
+// name	Берётся из имени свойства класса
+// type	Выводится из типа свойства.В PostgreSQL string обычно становится varchar.
+// ###########################################################
+// Тип PostgreSQL	        # Тип свойства в TypeScript	
+// #########################################################
+// varchar, text, char	    # string	                    
+// smallint, integer (int)	# number	            42
+// real, double precision	# number	            4.75
+// numeric, decimal	        #                     
+// boolean	                # boolean	            true, false
+//////// значения по умолчанию///////
+// nullable-false	Колонка получает ограничение NOT NULL.
+// unique -	false	Повторяющиеся значения разрешены.
+// @Column({ type: 'numeric', precision: 10, scale: 2, default: 0 })
