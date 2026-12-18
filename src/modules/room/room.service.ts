@@ -1,4 +1,4 @@
-import {Injectable, ConflictException, NotFoundException } from "@nestjs/common";
+import {Injectable } from "@nestjs/common";
 import {Room} from './room.entity.js';
 import {RoomsRepository} from './room.repository.js';
 import { RoomDto } from "./dto/responses/rooms.dto.js";
@@ -8,6 +8,8 @@ import {RoomUpdateDto} from "./dto/requests/room.update-dto.js";
 import { EntityNotFoundException,
         EntityAlreadyExistsException,
         EntityDeleteException} from '../../exceptions/index.js';
+import {FindOptionsWhere} from 'typeorm';
+import { RoomSearchDto } from './dto/requests/room.search-dto.js';
 
 
 
@@ -32,14 +34,14 @@ async createRoom(room:RoomSaveDto):Promise<RoomDto>{
     // Convert Entity to DTO / Преобразование Entity в DTO
     return this.mapper.mapEntityToDto(savedRoom);    
 }
-async getAllBooked(): Promise<RoomDto[]>{
-    const allBooked = await this.repository.findAllBooked();
-    return this.mapper.mapEntityListToDtoList(allBooked);
-}
-async getAllFree(): Promise<RoomDto[]>{
-    const allFree = await this.repository.findAllFree();
-    return this.mapper.mapEntityListToDtoList(allFree);
-}
+// async getAllBooked(): Promise<RoomDto[]>{
+//     const allBooked = await this.repository.findAllBooked();
+//     return this.mapper.mapEntityListToDtoList(allBooked);
+// }
+// async getAllFree(): Promise<RoomDto[]>{
+//     const allFree = await this.repository.findAllFree();
+//     return this.mapper.mapEntityListToDtoList(allFree);
+// }
 
 async getRoomEntityId(id: number): Promise<Room> {
     const room = await this.repository.findById(id);
@@ -65,6 +67,31 @@ async getRoomByNumber(number:string): Promise<RoomDto> {
 // type (STANDART, PREMIUM, LUX)
 // pricePerNight
 // isBooked
+async getRoomsSearch(query: RoomSearchDto): Promise<RoomDto[]> {
+    const where: FindOptionsWhere<Room> = {};
+
+    if (query.number !== undefined) {
+        where.number = query.number;
+    }
+
+    if (query.numberOfRooms !== undefined) {
+        where.numberOfRooms = Number(query.numberOfRooms);
+    }
+
+    if (query.type !== undefined) {
+        where.type = query.type;
+    }
+    if (query.pricePerNight !== undefined) {
+    where.pricePerNight = Number(query.pricePerNight);
+}
+
+    if (query.isBooked !== undefined) {
+        where.isBooked = query.isBooked === 'true';
+    }
+
+    const rooms = await this.repository.findBySearch(where);
+    return this.mapper.mapEntityListToDtoList(rooms);
+}
 async updateRoom(id:number, roomUpdate:RoomUpdateDto): Promise<RoomDto> {
     const room = await this.getRoomEntityId(id);
 
@@ -86,6 +113,8 @@ if (roomUpdate.numberOfRooms !== undefined) {
 if (roomUpdate.type !== undefined) {
     room.type = roomUpdate.type;
 }
+// Если клиент прислал JSON без поля pricePerNight, 
+// то при обращении к roomUpdate.pricePerNight JavaScript вернёт undefined
 if (roomUpdate.pricePerNight !== undefined){
     room.pricePerNight = roomUpdate.pricePerNight;
 }
