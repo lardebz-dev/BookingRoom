@@ -14,10 +14,10 @@ class UsersRepository{
     constructor (
         @InjectRepository(User)
         private readonly repository:Repository<User>){}
-//cохранение user
+//cохранение user:
 async save(user: User): Promise<User> {
     return this.repository.save(user);
-}
+} //___________________________________________________________________________________
 //все users
 async findAllUsers(): Promise<User[]> {
     return this.repository.find();
@@ -33,12 +33,14 @@ async findByPhone(phone: string): Promise<User | null> {
   return this.repository.findOne({
     where: { phone },
  });
-}
+} //__________________________________________________________________________________
 //поиск по мейл
 async findByEmail(email: string): Promise<User | null> {
-  return this.repository.findOne({
-    where: { email },
- });
+  
+  const user: User|null = await this.repository.findOne({
+    where: { email }});
+    
+    return user;  //  _________________________________________________________________________________
 }
 //поиск по имени
 async findByName(name: string): Promise<User[]> {

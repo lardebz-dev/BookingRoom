@@ -16,10 +16,10 @@ export class BookingsService {
 
     // Book a room / Забронировать комнату
     async bookRoom(dto: BookingSaveDto): Promise<void> {
-        const user = await this.usersService.getUserById(dto.userId);
+        const user = await this.usersService.getEntityById(dto.userId);
         const room = await this.roomsService.getRoomEntityId(dto.roomId);
 
-        if (!user.active) {
+        if (!user.active) { 
             throw new ConflictException('User is not active');
         }
 
