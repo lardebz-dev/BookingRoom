@@ -5,6 +5,7 @@ import { RoomsRepository } from './room.repository.js';
 import { RoomsService } from './room.service.js';
 import { RoomsMapper } from './dto/dto.mapper.js';
 import { RoomsController } from './room.controller.js';
+import { UsersModule } from '../user/user.module.js';
 
 @Module({
     imports: [TypeOrmModule.forFeature([Room])],

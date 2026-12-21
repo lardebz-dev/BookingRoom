@@ -43,9 +43,12 @@ export class BookingsService {
         await this.roomsService.setBookingStatus(room.id, true);
     }
 
+    //book a room by client:
+    
+
     // Cancel a booking / Отменить бронирование
     async cancelBooking(userId: number): Promise<void> {
-        const user = await this.usersService.getUserById(userId);
+        const user = await this.usersService.getActiveEntityById(userId);
         const room = user.room;
 
         if (!room) {

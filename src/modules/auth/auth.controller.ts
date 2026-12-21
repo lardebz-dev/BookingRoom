@@ -15,7 +15,6 @@ class AuthController{
     
     @Post('login')
     async login(@Body() loginRequestDto: LoginRequestDto): Promise<LoginResponseDto>{
-        console.log('Bin ich überhaupt da?');
         return this.authService.login(loginRequestDto);
     }
 }

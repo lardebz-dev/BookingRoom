@@ -35,7 +35,7 @@ async createUser(userSaveDto: UserSaveDto): Promise<UserDto> {
     const savedUser = await this.repository.save(user);
 
     return this.mapper.mapEntityToDto(savedUser);
-} //________________________________________________________________________________________
+} 
 
 async getAllUsers(): Promise<UserDto[]> {
     const allUsers = await this.repository.findAllUsers();
@@ -44,7 +44,7 @@ async getAllUsers(): Promise<UserDto[]> {
     }
     return this.mapper.mapEntityListToDtoList(allUsers);
     }
-//___________________________________________________________________________________________
+
 async getAllActiveUsers():Promise<UserDto[]>{
     const allActiveUsers = await this.repository.findAllActiveUsers();
     if (allActiveUsers.length === 0){
@@ -52,7 +52,7 @@ async getAllActiveUsers():Promise<UserDto[]>{
     }
     return this.mapper.mapEntityListToDtoList(allActiveUsers);
     }
-//_____________________________________________________________________________________________
+
 async getByPhone(phone:string):Promise<UserDto>{
     const userByPhone = await this.repository.findByPhone(phone);
     if (userByPhone === null){
@@ -90,9 +90,6 @@ async getUserById(id: number): Promise<UserDto> {
     
     return this.mapper.mapEntityToDto(entityById);
 }
-//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!11
-//!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!11
-
 
 async getUserByRoomNumber(roomNumber:string):Promise<UserDto>{
     const userByRoomId = await this.repository.findByRoomNumber(roomNumber);

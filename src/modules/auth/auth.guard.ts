@@ -22,11 +22,8 @@ class AuthGuard implements CanActivate {
             [context.getHandler(),context.getClass()]
         );
         if (isPublic){
-            console.log('The route is public')
-            
             return true;
         } else {
-            console.log('Bin ich hier gelandet?');
             const request = context.switchToHttp().getRequest();
             const token: string|null = request.headers?.authorization?.split(' ')[1];
             if(!token){
@@ -36,7 +33,7 @@ class AuthGuard implements CanActivate {
                 const payload = await this.jwtService.verifyAsync(token);
                 const entity = await this.usersService.getActiveEntityById(payload.sub);
                 const {password, active, ...rest} = entity;
-                console.log(rest);
+                
                 request.user = rest;
                 return true;
             } catch(error){
