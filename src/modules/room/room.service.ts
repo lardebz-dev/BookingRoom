@@ -8,7 +8,7 @@ import {RoomUpdateDto} from "./dto/requests/room.update-dto.js";
 import { EntityNotFoundException,
         EntityAlreadyExistsException,
         EntityDeleteException} from '../../exceptions/index.js';
-import {FindOptionsWhere} from 'typeorm';
+import {FindOptionsWhere, LessThanOrEqual} from 'typeorm';
 import { RoomSearchDto } from './dto/requests/room.search-dto.js';
 
 
@@ -26,7 +26,7 @@ async createRoom(room:RoomSaveDto):Promise<RoomDto>{
     if (existingNumber) {
         throw new EntityAlreadyExistsException('Room', 'number', room.number);
     }
-    // Convert DTO to Entity / Преобразование DTO в Entity
+    // Convert DTO to Entity / Преобразование DTO в Entity 
     const roomsEntity = this.mapper.mapDtoToEntity(room);
     // Save to database / Сохранение в БД
     const savedRoom = await this.repository.save(roomsEntity);
@@ -80,12 +80,12 @@ async getRoomsSearch(query: RoomSearchDto): Promise<RoomDto[]> {
         where.type = query.type;
     }
     if (query.pricePerNight !== undefined) {
-    where.pricePerNight = Number(query.pricePerNight);
+    where.pricePerNight = LessThanOrEqual(query.pricePerNight);
 }
 
-    if (query.isBooked !== undefined) {
-        where.isBooked = query.isBooked === 'true';
-    }
+    
+    where.isBooked = query.isBooked ;
+    
 // Репозиторий выполняет поиск, маппер готовит список для ответа.
     const rooms = await this.repository.findBySearch(where);
     if (rooms.length === 0) {

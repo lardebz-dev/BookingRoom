@@ -31,13 +31,13 @@ export class RoomSearchDto {
     type?: TYPE;
 
     @ValidateIf((_dto, value) => value !== undefined)
-    @IsString()
-    @Matches(/^(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,2})?$/, {
-        message: 'Price per night must have up to 8 integer and 2 decimal digits',
-    })
-    pricePerNight?: string;
+    // @IsString()
+    // @Matches(/^(?:0|[1-9][0-9]{0,7})(?:\.[0-9]{1,2})?$/, {
+    //     message: 'Price per night must have up to 8 integer and 2 decimal digits',
+    // })
+    pricePerNight?: number;
 
     @ValidateIf((_dto, value) => value !== undefined)
-    @IsIn(['true', 'false'])
-    isBooked?: 'true' | 'false';
+    //@IsIn([true, false])
+    isBooked?: boolean;
 }

@@ -32,7 +32,7 @@ export class UserSaveDto {
     password: string;
     //////////phone//////////////////////////////////////
     @Length(3, 16)
-    @Matches(/^\+?[0-9]+$/, {
+    @Matches(/^\+[0-9]+$/, {
     message: 'Phone must contain only digits and may start with a plus sign',
     })
     phone: string;
@@ -44,4 +44,11 @@ export class UserSaveDto {
 // - [0-9]+ означает «одна или больше цифр». Здесь плюс без обратного слеша задаёт количество повторений.
 // - $ обозначает конец строки.
 // \p{L}+ означает одну или несколько букв любого алфавита, 
-// а [ '-] — один разделитель: пробел, апостроф или дефис.
+// а [ '-] — один разделитель: пробел, апостроф или дефис
+
+// {
+//     "name":"Igor Chesnov",
+//     "email":"casper@gmail.com",
+//     "password":"Ch123456789",
+//     "phone":"+491786035096"
+// }

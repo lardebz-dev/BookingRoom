@@ -24,6 +24,12 @@ pricePerNight:number;
 isBooked:boolean;
 }
 export {Room}
+// {
+//     "number":"12A",
+//     "numberOfRooms":1,
+//     "type":"STANDART",
+//     "pricePerNight":60,
+// }
 // name	Берётся из имени свойства класса
 // type	Выводится из типа свойства.В PostgreSQL string обычно становится varchar.
 // ###########################################################

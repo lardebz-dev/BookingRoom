@@ -32,7 +32,7 @@ async findById(id: number): Promise<Room | null> {
 async findBySearch(where: FindOptionsWhere<Room>): Promise<Room[]> {
     return this.repository.find({ where });
 }
-// getRoomByNumber() в GET /rooms/byNumber?roomNumber=923A
+// getRoomByNumber() в GET /rooms/byNumber?roomNumber=923A 
 // createRoom() и updateRoom() проверяют, свободен ли номер.
 async findByNumber(number:string): Promise<Room | null> {
   return this.repository.findOneBy({ number });

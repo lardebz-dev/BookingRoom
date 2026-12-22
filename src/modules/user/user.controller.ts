@@ -1,68 +1,57 @@
-import { Controller, Get, 
+import { Controller, Get, Put,
         Param, ParseIntPipe,
         Query,Post,Body,
-        Patch,Delete} from '@nestjs/common';
+        Patch,Delete,
+        HttpCode,HttpStatus,
+        ParseEnumPipe
+    } from '@nestjs/common';
 import {UsersService} from './user.service.js';
 import { UserDto } from './dto/responses/users.dto.js';
 import { UserSaveDto } from './dto/requests/user.save-dto.js';
 import { UserUpdateDto } from './dto/requests/user.update-dto.js';
 import {User} from './user.entity.js';
+import { ROLES } from './enums/user-roles.enum.js';
+import { Public, Roles } from '../auth/auth.decorators.js';
+import {ApiBearerAuth} from '@nestjs/swagger';
 
 
-
+@ApiBearerAuth()
 @Controller('users')
 export class UsersController {
     constructor(
     private readonly userService: UsersService,
 ) {}
+@Roles(ROLES.ADMIN,ROLES.AGENT)
 @Get()
 getAllUsers():Promise<UserDto[]>{
 return this.userService.getAllUsers();
 }
+//________________________________________________________________________________________
 
 @Get('active')
 getAllActiveUsers(): Promise<UserDto[]>{
     return this.userService.getAllActiveUsers();
+// _________________________________________________________________________________________
 }
-@Get('search')
-getUserByName(@Query('name') name:string):Promise<UserDto[]>{
-    return this.userService.getUserByName(name);
-}
-@Get('entity/:id')
+
+
+@Get(':id')
 async getUserEntityById(
     @Param('id', ParseIntPipe) id: number,
-): Promise<Omit<User, 'password'>> {
+): Promise<UserDto> {
     const user = await this.userService.getUserById(id);
-    const { password: _password, ...userWithoutPassword } = user;
-
-    return userWithoutPassword;
-}
-@Get(':id')//Принимает запрос с динамическим параметром
-getUserById(@Param('id', ParseIntPipe) id: number):Promise <UserDto> { //Извлекает значение параметра из адреса
-    return this.userService.getUserDtoById(id)
-
-}
-@Get('phone/:phone')
-getUserByPhone(@Param('phone') phone:string):Promise<UserDto> {
-    return this.userService.getByPhone(phone);
-}
-@Get('email/:email')
-getUserByEmail(@Param('email') email:string):Promise<UserDto>{
-    return this.userService.getByEmail(email);
+    return user;
 }
 
-@Get('room/:roomNumber')
-getUserByroomNumber(@Param('roomNumber') roomNumber:string):Promise<UserDto>{
-    return this.userService.getUserByRoomNumber(roomNumber);
-}
+@Public()
 @Post()
-createUser(@Body() userNew: UserSaveDto): Promise<UserDto> {
-    return this.userService.createUser(userNew);
-}
-@Patch(':id')
-updateUser(@Param('id', ParseIntPipe) id: number, @Body() userUpdate: UserUpdateDto): Promise<UserDto> {
-    return this.userService.updateUser(id,userUpdate )
-}
+async createUser(@Body() userNew: UserSaveDto): Promise<UserDto> {
+    return  await this.userService.createUser(userNew);
+} // ________________________________________________________________________________
+// @Patch(':id')
+// updateUser(@Param('id', ParseIntPipe) id: number, @Body() userUpdate: UserUpdateDto): Promise<UserDto> {
+//     return this.userService.updateUser(id,userUpdate )
+// }
 @Delete(':id')
 deleteUser(@Param('id', ParseIntPipe) id: number):Promise <void>{
     return this.userService.deleteUserById(id)
@@ -71,4 +60,23 @@ deleteUser(@Param('id', ParseIntPipe) id: number):Promise <void>{
 restoreUser(@Param('id', ParseIntPipe) id: number):Promise <UserDto>{
     return this.userService.restoreUserById(id)
 }
+
+@Put(':id/set_role/:role')
+@HttpCode(HttpStatus.NO_CONTENT)
+async setRoleToActiveUser(
+    @Param('id',ParseIntPipe) id: number,
+    @Param('role',new ParseEnumPipe(ROLES)) role: ROLES 
+): Promise<void> {
+    await this.userService.setRole(id,role);
+}
+
+@Patch(':id/update')
+@HttpCode(HttpStatus.NO_CONTENT)
+async updateUserRequest(
+    @Param('id',ParseIntPipe) id: number,
+    @Body() userUpdateDto:UserUpdateDto
+): Promise<void> {
+    await this.userService.updateUser(id, userUpdateDto);
+}
+
 }
